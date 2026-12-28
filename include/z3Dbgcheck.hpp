@@ -5,12 +5,24 @@
 #define BG_ACTOR_MAX 50
 
 typedef struct {
-    /* 0x00 */ char unk_00[0x2];
+    /* 0x00 */ s16 xMin;
     /* 0x02 */ s16 ySurface;
-} WaterBox;
+    /* 0x04 */ s16 zMin;
+    /* 0x06 */ s16 xLength;
+    /* 0x08 */ s16 zLength;
+    /* 0x0C */ u32 properties; // WATERBOX_*
+} WaterBox; // size = 0x10
+
+// WaterBox.properties, as WaterBox_GetSurfaceImpl (0x35E8A0) reads them: the room it is in, and a
+// flag that keeps it from being found.
+#define WATERBOX_ROOM_SHIFT 13
+#define WATERBOX_ROOM_ALL 0x3F
+#define WATERBOX_SKIPPED 0x80000
 
 typedef struct {
-    /* 0x00 */ char unk_00[0x28];
+    /* 0x00 */ char unk_00[0x14];
+    /* 0x14 */ u16 numWaterBoxes;
+    /* 0x16 */ char unk_16[0x12];
     /* 0x28 */ WaterBox* waterBoxes;
 } CollisionHeader;
 
