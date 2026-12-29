@@ -19,10 +19,35 @@ typedef struct {
 #define WATERBOX_ROOM_ALL 0x3F
 #define WATERBOX_SKIPPED 0x80000
 
+// A scene's collision polygon. A vertex's upper 3 bits are flags of the polygon.
 typedef struct {
-    /* 0x00 */ char unk_00[0x14];
+    /* 0x00 */ u16 type; // its place in CollisionHeader.surfaceTypes
+    /* 0x02 */ u16 vertices[3];
+    /* 0x08 */ s16 normal[3]; // 0x7FFF is 1
+    /* 0x10 */ float dist;
+} CollisionPoly; // size = 0x14
+#define COLPOLY_VERTEX_MASK 0x1FFF
+
+// What a polygon is made of, two words: the low 4 bits of the second are the material that footsteps
+// sound of. Read from both games' scene files: 0xC is ice (MM3D's winter Mountain Village, Goron
+// Village and Snowhead Temple, OoT3D's Ice Cavern), 0xE is MM3D's snow.
+typedef struct {
+    /* 0x0 */ u32 data[2];
+} SurfaceType; // size = 0x8
+#define SURFACE_MATERIAL_MASK 0xF
+#define SURFACE_MATERIAL_ICE 0xC
+
+typedef struct {
+    /* 0x00 */ char unk_00[0xC];
+    /* 0x0C */ u16 numVertices;
+    /* 0x0E */ u16 numPolygons;
+    /* 0x10 */ u16 numSurfaceTypes;
+    /* 0x12 */ char unk_12[0x2];
     /* 0x14 */ u16 numWaterBoxes;
-    /* 0x16 */ char unk_16[0x12];
+    /* 0x18 */ Vec3s* vertices;
+    /* 0x1C */ CollisionPoly* polygons;
+    /* 0x20 */ SurfaceType* surfaceTypes;
+    /* 0x24 */ char unk_24[0x4];
     /* 0x28 */ WaterBox* waterBoxes;
 } CollisionHeader;
 
